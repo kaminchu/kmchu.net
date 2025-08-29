@@ -1,0 +1,9 @@
+{
+  "name": "blog.kmchu.net",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2"
+  }
+}

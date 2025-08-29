@@ -1,0 +1,15 @@
+{
+  "name": "kmchu.net",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {},
+  "engines": {
+    "pnpm": ">=10.15.0",
+    "npm": "plese_use_pnpm_insted"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@10.15.0"
+}
