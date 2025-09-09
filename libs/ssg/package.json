@@ -1,0 +1,44 @@
+{
+  "name": "ssg",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "JSXを元にHTMLを出力する静的サイトジェネレーター",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "ssg": "./dist/cli/index.js"
+  },
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./jsx": {
+      "import": "./dist/jsx/index.js",
+      "types": "./dist/jsx/index.d.ts"
+    },
+    "./css": {
+      "import": "./dist/css/index.js",
+      "types": "./dist/css/index.d.ts"
+    },
+    "./markdown": {
+      "import": "./dist/markdown/index.js",
+      "types": "./dist/markdown/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx --watch src/index.ts",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": ["ssg", "jsx", "html", "static-site-generator"],
+  "devDependencies": {
+    "@biomejs/biome": "2.2.3",
+    "@tsconfig/node24": "^24.0.1",
+    "@types/node": "^24.3.1",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.2"
+  }
+}
