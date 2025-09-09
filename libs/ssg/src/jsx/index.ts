@@ -12,13 +12,13 @@ export function jsx(
   return {
     type,
     props: props || {},
-    children: children.flat(Infinity).filter((child) => child != null)
+    children: children.flat(Infinity).filter((child) => child != null),
   };
 }
 
 export function jsxs(
   type: string | Function,
-  props: Record<string, any> | null
+  props: Record<string, any> | null,
 ): JSXElement {
   const { children, ...restProps } = props || {};
   return jsx(type, restProps, children);

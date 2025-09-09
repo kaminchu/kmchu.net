@@ -1,4 +1,4 @@
-import { JSXElement } from "../jsx/index.js";
+import type { JSXElement } from "../jsx/index.js";
 
 export interface ParseResult<T = Record<string, any>> {
   meta: T;
@@ -12,7 +12,7 @@ export function parse<T = Record<string, any>>(text: string): ParseResult<T> {
   if (!match) {
     return {
       meta: {} as T,
-      content: text.trim()
+      content: text.trim(),
     };
   }
 
@@ -21,7 +21,7 @@ export function parse<T = Record<string, any>>(text: string): ParseResult<T> {
 
   return {
     meta,
-    content: content.trim()
+    content: content.trim(),
   };
 }
 
@@ -44,7 +44,7 @@ function parseFrontmatter(yamlString: string): Record<string, any> {
       }
     } else if (value === "true" || value === "false") {
       result[key] = value === "true";
-    } else if (!isNaN(Number(value)) && value !== "") {
+    } else if (!Number.isNaN(Number(value)) && value !== "") {
       result[key] = Number(value);
     } else {
       result[key] = value.replace(/^["']|["']$/g, "");
@@ -71,37 +71,37 @@ function parseMarkdown(markdown: string): JSXElement[] {
       elements.push({
         type: "h1",
         props: {},
-        children: [line.substring(2)]
+        children: [line.substring(2)],
       });
     } else if (line.startsWith("## ")) {
       elements.push({
         type: "h2",
         props: {},
-        children: [line.substring(3)]
+        children: [line.substring(3)],
       });
     } else if (line.startsWith("### ")) {
       elements.push({
         type: "h3",
         props: {},
-        children: [line.substring(4)]
+        children: [line.substring(4)],
       });
     } else if (line.startsWith("#### ")) {
       elements.push({
         type: "h4",
         props: {},
-        children: [line.substring(5)]
+        children: [line.substring(5)],
       });
     } else if (line.startsWith("##### ")) {
       elements.push({
         type: "h5",
         props: {},
-        children: [line.substring(6)]
+        children: [line.substring(6)],
       });
     } else if (line.startsWith("###### ")) {
       elements.push({
         type: "h6",
         props: {},
-        children: [line.substring(7)]
+        children: [line.substring(7)],
       });
     } else if (line.startsWith("```")) {
       const language = line.substring(3).trim();
@@ -116,25 +116,27 @@ function parseMarkdown(markdown: string): JSXElement[] {
       elements.push({
         type: "pre",
         props: {},
-        children: [{
-          type: "code",
-          props: language ? { className: `language-${language}` } : {},
-          children: [codeLines.join("\n")]
-        }]
+        children: [
+          {
+            type: "code",
+            props: language ? { className: `language-${language}` } : {},
+            children: [codeLines.join("\n")],
+          },
+        ],
       });
     } else if (line.startsWith("- ") || line.startsWith("* ")) {
       const listItems: JSXElement[] = [];
-      
+
       while (i < lines.length) {
         const currentLine = lines[i].trim();
         if (!currentLine.startsWith("- ") && !currentLine.startsWith("* ")) {
           break;
         }
-        
+
         listItems.push({
           type: "li",
           props: {},
-          children: [parseInlineMarkdown(currentLine.substring(2))]
+          children: [parseInlineMarkdown(currentLine.substring(2))],
         });
         i++;
       }
@@ -143,22 +145,22 @@ function parseMarkdown(markdown: string): JSXElement[] {
       elements.push({
         type: "ul",
         props: {},
-        children: listItems
+        children: listItems,
       });
     } else if (/^\d+\.\s/.test(line)) {
       const listItems: JSXElement[] = [];
-      
+
       while (i < lines.length) {
         const currentLine = lines[i].trim();
         if (!/^\d+\.\s/.test(currentLine)) {
           break;
         }
-        
+
         const content = currentLine.replace(/^\d+\.\s/, "");
         listItems.push({
           type: "li",
           props: {},
-          children: [parseInlineMarkdown(content)]
+          children: [parseInlineMarkdown(content)],
         });
         i++;
       }
@@ -167,13 +169,13 @@ function parseMarkdown(markdown: string): JSXElement[] {
       elements.push({
         type: "ol",
         props: {},
-        children: listItems
+        children: listItems,
       });
     } else {
       elements.push({
         type: "p",
         props: {},
-        children: [parseInlineMarkdown(line)]
+        children: [parseInlineMarkdown(line)],
       });
     }
 
@@ -198,6 +200,6 @@ export function Markdown(props: { children?: string }): JSXElement {
   return {
     type: "",
     props: {},
-    children: elements
+    children: elements,
   };
 }

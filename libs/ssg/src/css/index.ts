@@ -9,7 +9,7 @@ function generateHash(styles: string): string {
   let hash = 0;
   for (let i = 0; i < styles.length; i++) {
     const char = styles.charCodeAt(i);
-    hash = ((hash << 5) - hash) + char;
+    hash = (hash << 5) - hash + char;
     hash = hash & hash;
   }
   return Math.abs(hash).toString(36).substring(0, 5);
@@ -36,7 +36,7 @@ export function css(template: TemplateStringsArray, ...values: any[]): string {
   if (!cssRegistry.has(className)) {
     cssRegistry.set(className, {
       className,
-      styles: normalizedStyles
+      styles: normalizedStyles,
     });
   }
 
@@ -49,9 +49,9 @@ export interface StyleToStringOptions {
 
 export function styleToString(options: StyleToStringOptions = {}): string {
   const prefix = options.prefix || "";
-  
+
   return Array.from(cssRegistry.values())
-    .map(rule => {
+    .map((rule) => {
       const className = prefix + rule.className;
       return `.${className} {\n  ${rule.styles.replace(/;/g, ";\n  ")}\n}`;
     })
