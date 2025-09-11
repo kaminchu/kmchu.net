@@ -7,18 +7,26 @@ import { Template } from "../components/Template.js";
 
 import { writeFile } from "../tools/file.js";
 
+type PostMeta = {
+  title: string;
+  created: string;
+  updated: string;
+  tags: string[];
+  keywords: string[];
+};
+
 export const buildPosts = async (distDir: string) => {
   for await (const post of fs.glob("posts/**/*.md")) {
     const text = await fs.readFile(post, "utf8");
-    const { meta, content } = parse<{
-      title: string;
-      created: string;
-      updated: string;
-      tags: string[];
-    }>(text);
+    const { meta, content } = parse<PostMeta>(text);
 
     const postPage = render(
-      <Template>
+      <Template
+        title={meta.title}
+        keywords={meta.keywords.join(",")}
+        description={meta.title}
+        prerenders={[]}
+      >
         <Post contents={content} />
       </Template>,
     );

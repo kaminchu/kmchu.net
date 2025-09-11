@@ -3,6 +3,7 @@ title: "miseを使ってみる"
 created: "2025-09-11"
 updated: "2025-09-11"
 tags: ["tech", "開発環境"]
+keywords: ["mise", "anyenv", "asdf", "開発環境"]
 ---
 
 
