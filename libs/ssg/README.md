@@ -5,8 +5,11 @@ JSXを元にHTMLを出力する静的サイトジェネレーター
 ## インストール
 
 ```bash
-npm install ssg
+npm install ssg react react-dom
+npm install -D @types/react @types/react-dom
 ```
+
+このライブラリはReactのJSX処理とrenderToStringを使用しているため、ReactとReact DOMが必要です。
 
 ## 基本的な使い方
 
@@ -30,9 +33,8 @@ console.log(toString(<Component/>)); // HTML文字列を出力
 ### 設定オプション
 
 ```ts
-type SSG = (element: JSX.Element, options?: {
+type SSG = (element: ReactNode, options?: {
   strict: boolean;    // HTMLの構文チェック（デフォルト: false）
-  sanitize: boolean;  // サニタイズ処理（デフォルト: false）
 }) => string;
 ```
 
@@ -69,6 +71,30 @@ const Component = () => (
 
 MarkdownをJSXコンポーネントとして使用できます：
 
+### 基本的な使用
+
+```tsx
+<Markdown>
+  # タイトル
+  
+  これは段落です。
+</Markdown>
+```
+
+### classNameを指定してスタイリング
+
+```tsx
+<Markdown className="markdown-content">
+  # タイトル
+  
+  これは段落です。
+</Markdown>
+```
+
+`className`を指定すると、Markdownコンポーネントはdivで要素をラップします。指定しない場合はReact Fragmentとして展開されます。
+
+### フロントマター付きMarkdown
+
 ```tsx
 import { toString } from "ssg";
 import { Markdown, parse } from "ssg/markdown";
@@ -89,7 +115,7 @@ const Component = () => (
       <title>{meta.title}</title>
     </head>
     <body>
-      <Markdown>
+      <Markdown className="markdown-content">
         {content}
       </Markdown>
     </body>
@@ -105,7 +131,7 @@ const Component = () => (
 {
   "compilerOptions": {
     "jsx": "react-jsx",
-    "jsxImportSource": "ssg/jsx"
+    "jsxImportSource": "react"
   }
 }
 ```
@@ -140,11 +166,10 @@ export default Index;
 
 ## 機能一覧
 
-- ✅ JSXからHTMLへの変換
+- ✅ JSXからHTMLへの変換（React renderToString使用）
 - ✅ CSS-in-JSサポート
 - ✅ Markdownサポート
 - ✅ フロントマター解析
 - ✅ TypeScriptサポート
 - ✅ コマンドラインツール
 - ✅ HTMLバリデーション
-- ✅ サニタイズ機能

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { parse, Markdown } from "./index.js";
-import { toString } from "../index.js";
+import { render } from "../index.js";
 
 describe("Markdown Module", () => {
   describe("parse function", () => {
@@ -84,7 +84,7 @@ Content`;
 ### H3 Title`;
 
       const element = Markdown({ children: markdown });
-      const result = toString(element);
+      const result = render(element);
 
       expect(result).toContain("<h1>H1 Title</h1>");
       expect(result).toContain("<h2>H2 Title</h2>");
@@ -97,7 +97,7 @@ Content`;
 This is another paragraph.`;
 
       const element = Markdown({ children: markdown });
-      const result = toString(element);
+      const result = render(element);
 
       expect(result).toContain("<p>This is a paragraph.</p>");
       expect(result).toContain("<p>This is another paragraph.</p>");
@@ -109,7 +109,7 @@ This is another paragraph.`;
 - Item 3`;
 
       const element = Markdown({ children: markdown });
-      const result = toString(element);
+      const result = render(element);
 
       expect(result).toContain("<ul>");
       expect(result).toContain("<li>Item 1</li>");
@@ -124,7 +124,7 @@ This is another paragraph.`;
 3. Third item`;
 
       const element = Markdown({ children: markdown });
-      const result = toString(element);
+      const result = render(element);
 
       expect(result).toContain("<ol>");
       expect(result).toContain("<li>First item</li>");
@@ -137,11 +137,11 @@ This is another paragraph.`;
       const markdown = "```javascript\nconsole.log('hello');\n```";
 
       const element = Markdown({ children: markdown });
-      const result = toString(element);
+      const result = render(element);
 
       expect(result).toContain("<pre>");
       expect(result).toContain('<code class="language-javascript">');
-      expect(result).toContain("console.log('hello');");
+      expect(result).toContain("console.log(&#x27;hello&#x27;);");
       expect(result).toContain("</code>");
       expect(result).toContain("</pre>");
     });
@@ -150,7 +150,7 @@ This is another paragraph.`;
       const markdown = "```\nplain code\n```";
 
       const element = Markdown({ children: markdown });
-      const result = toString(element);
+      const result = render(element);
 
       expect(result).toContain("<pre>");
       expect(result).toContain("<code>");
@@ -163,7 +163,7 @@ This is another paragraph.`;
       const markdown = "This is **bold** and *italic* and `code`.";
 
       const element = Markdown({ children: markdown });
-      const result = toString(element);
+      const result = render(element);
 
       expect(result).toContain("<strong>bold</strong>");
       expect(result).toContain("<em>italic</em>");
@@ -174,16 +174,37 @@ This is another paragraph.`;
       const markdown = "Check out [this link](https://example.com).";
 
       const element = Markdown({ children: markdown });
-      const result = toString(element);
+      const result = render(element);
 
       expect(result).toContain('<a href="https://example.com">this link</a>');
     });
 
     it("should handle empty content", () => {
       const element = Markdown({ children: "" });
-      const result = toString(element);
+      const result = render(element);
 
       expect(result).toBe("");
+    });
+
+    it("should support className prop", () => {
+      const markdown = "# Title\n\nThis is a paragraph.";
+      const element = Markdown({ children: markdown, className: "markdown-content" });
+      const result = render(element);
+
+      expect(result).toContain('<div class="markdown-content">');
+      expect(result).toContain("<h1>Title</h1>");
+      expect(result).toContain("<p>This is a paragraph.</p>");
+      expect(result).toContain("</div>");
+    });
+
+    it("should render as fragment when no className", () => {
+      const markdown = "# Title";
+      const element = Markdown({ children: markdown });
+      const result = render(element);
+
+      // Fragment doesn't add wrapper element
+      expect(result).toBe("<h1>Title</h1>");
+      expect(result).not.toContain("<div");
     });
 
     it("should handle mixed content", () => {
@@ -199,7 +220,7 @@ code block
 \`\`\``;
 
       const element = Markdown({ children: markdown });
-      const result = toString(element);
+      const result = render(element);
 
       expect(result).toContain("<h1>Title</h1>");
       expect(result).toContain(
@@ -228,7 +249,7 @@ This is **bold** content.`;
       expect(content).toBe("# h1 タグ\n\nThis is **bold** content.");
 
       const element = Markdown({ children: content });
-      const result = toString(element);
+      const result = render(element);
 
       expect(result).toContain("<h1>h1 タグ</h1>");
       expect(result).toContain("<p>This is <strong>bold</strong> content.</p>");

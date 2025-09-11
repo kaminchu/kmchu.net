@@ -1,4 +1,4 @@
-import type { JSXElement } from "../jsx/index.js";
+import React, { type ReactElement } from "react";
 
 export interface ParseResult<T = Record<string, any>> {
   meta: T;
@@ -54,9 +54,9 @@ function parseFrontmatter(yamlString: string): Record<string, any> {
   return result;
 }
 
-function parseMarkdown(markdown: string): JSXElement[] {
+function parseMarkdown(markdown: string): ReactElement[] {
   const lines = markdown.split("\n");
-  const elements: JSXElement[] = [];
+  const elements: ReactElement[] = [];
   let i = 0;
 
   while (i < lines.length) {
@@ -68,41 +68,17 @@ function parseMarkdown(markdown: string): JSXElement[] {
     }
 
     if (line.startsWith("# ")) {
-      elements.push({
-        type: "h1",
-        props: {},
-        children: [line.substring(2)],
-      });
+      elements.push(React.createElement("h1", {}, line.substring(2)));
     } else if (line.startsWith("## ")) {
-      elements.push({
-        type: "h2",
-        props: {},
-        children: [line.substring(3)],
-      });
+      elements.push(React.createElement("h2", {}, line.substring(3)));
     } else if (line.startsWith("### ")) {
-      elements.push({
-        type: "h3",
-        props: {},
-        children: [line.substring(4)],
-      });
+      elements.push(React.createElement("h3", {}, line.substring(4)));
     } else if (line.startsWith("#### ")) {
-      elements.push({
-        type: "h4",
-        props: {},
-        children: [line.substring(5)],
-      });
+      elements.push(React.createElement("h4", {}, line.substring(5)));
     } else if (line.startsWith("##### ")) {
-      elements.push({
-        type: "h5",
-        props: {},
-        children: [line.substring(6)],
-      });
+      elements.push(React.createElement("h5", {}, line.substring(6)));
     } else if (line.startsWith("###### ")) {
-      elements.push({
-        type: "h6",
-        props: {},
-        children: [line.substring(7)],
-      });
+      elements.push(React.createElement("h6", {}, line.substring(7)));
     } else if (line.startsWith("```")) {
       const language = line.substring(3).trim();
       const codeLines: string[] = [];
@@ -113,19 +89,19 @@ function parseMarkdown(markdown: string): JSXElement[] {
         i++;
       }
 
-      elements.push({
-        type: "pre",
-        props: {},
-        children: [
-          {
-            type: "code",
-            props: language ? { className: `language-${language}` } : {},
-            children: [codeLines.join("\n")],
-          },
-        ],
-      });
+      elements.push(
+        React.createElement(
+          "pre",
+          {},
+          React.createElement(
+            "code",
+            language ? { className: `language-${language}` } : {},
+            codeLines.join("\n")
+          )
+        )
+      );
     } else if (line.startsWith("- ") || line.startsWith("* ")) {
-      const listItems: JSXElement[] = [];
+      const listItems: ReactElement[] = [];
 
       while (i < lines.length) {
         const currentLine = lines[i].trim();
@@ -133,22 +109,18 @@ function parseMarkdown(markdown: string): JSXElement[] {
           break;
         }
 
-        listItems.push({
-          type: "li",
-          props: {},
-          children: [parseInlineMarkdown(currentLine.substring(2))],
-        });
+        listItems.push(
+          React.createElement("li", { 
+            dangerouslySetInnerHTML: { __html: parseInlineMarkdown(currentLine.substring(2)) }
+          })
+        );
         i++;
       }
       i--;
 
-      elements.push({
-        type: "ul",
-        props: {},
-        children: listItems,
-      });
+      elements.push(React.createElement("ul", {}, ...listItems));
     } else if (/^\d+\.\s/.test(line)) {
-      const listItems: JSXElement[] = [];
+      const listItems: ReactElement[] = [];
 
       while (i < lines.length) {
         const currentLine = lines[i].trim();
@@ -157,26 +129,20 @@ function parseMarkdown(markdown: string): JSXElement[] {
         }
 
         const content = currentLine.replace(/^\d+\.\s/, "");
-        listItems.push({
-          type: "li",
-          props: {},
-          children: [parseInlineMarkdown(content)],
-        });
+        listItems.push(
+          React.createElement("li", { 
+            dangerouslySetInnerHTML: { __html: parseInlineMarkdown(content) }
+          })
+        );
         i++;
       }
       i--;
 
-      elements.push({
-        type: "ol",
-        props: {},
-        children: listItems,
-      });
+      elements.push(React.createElement("ol", {}, ...listItems));
     } else {
-      elements.push({
-        type: "p",
-        props: {},
-        children: [parseInlineMarkdown(line)],
-      });
+      elements.push(React.createElement("p", { 
+        dangerouslySetInnerHTML: { __html: parseInlineMarkdown(line) }
+      }));
     }
 
     i++;
@@ -193,13 +159,18 @@ function parseInlineMarkdown(text: string): string {
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
 }
 
-export function Markdown(props: { children?: string }): JSXElement {
-  const content = props.children || "";
+export function Markdown(props: { 
+  children?: string; 
+  className?: string;
+}): ReactElement {
+  const { children, className } = props;
+  const content = children || "";
   const elements = parseMarkdown(content);
 
-  return {
-    type: "",
-    props: {},
-    children: elements,
-  };
+  // classNameが指定されている場合はdivで包む、そうでなければFragmentを使用
+  if (className) {
+    return React.createElement("div", { className }, ...elements);
+  }
+  
+  return React.createElement(React.Fragment, {}, ...elements);
 }

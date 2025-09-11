@@ -3,7 +3,7 @@
 import * as fs from "fs";
 import * as path from "path";
 import { pathToFileURL } from "url";
-import { toString } from "../index.js";
+import { render } from "../index.js";
 
 interface CLIOptions {
   target: string;
@@ -90,7 +90,7 @@ async function processFile(filePath: string, outDir: string): Promise<void> {
     element = component;
   }
 
-  const html = toString(element);
+  const html = render(element);
 
   const relativePath = path.relative(process.cwd(), filePath);
   const outputPath = path.join(

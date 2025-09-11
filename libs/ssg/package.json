@@ -13,10 +13,6 @@
       "import": "./dist/index.js",
       "types": "./dist/index.d.ts"
     },
-    "./jsx": {
-      "import": "./dist/jsx/index.js",
-      "types": "./dist/jsx/index.d.ts"
-    },
     "./css": {
       "import": "./dist/css/index.js",
       "types": "./dist/css/index.d.ts"
@@ -42,10 +38,28 @@
     "html",
     "static-site-generator"
   ],
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    },
+    "@types/react-dom": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@biomejs/biome": "2.2.3",
     "@tsconfig/node24": "^24.0.1",
     "@types/node": "^24.3.1",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
     "tsx": "^4.20.5",
     "typescript": "^5.9.2",
     "vitest": "^3.2.4",

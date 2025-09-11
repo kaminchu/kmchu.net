@@ -1,2 +1,6 @@
 packages:
-  - "pages/*"
+  - pages/*
+  - libs/*
+
+ignoredBuiltDependencies:
+  - esbuild

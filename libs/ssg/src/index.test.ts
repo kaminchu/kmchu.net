@@ -1,94 +1,88 @@
 import { describe, it, expect } from "vitest";
-import { toString } from "./index.js";
-import { jsx } from "./jsx/index.js";
+import { render } from "./index.js";
+import React from "react";
 
 describe("SSG Core", () => {
   it("should render simple JSX element", () => {
-    const element = jsx("p", {}, "content");
-    const result = toString(element);
+    const element = React.createElement("p", {}, "content");
+    const result = render(element);
     expect(result).toBe("<p>content</p>");
   });
 
   it("should render complex HTML structure", () => {
-    const element = jsx(
+    const element = React.createElement(
       "html",
       {},
-      jsx("head", {}, jsx("title", {}, "title")),
-      jsx("body", {}, jsx("p", {}, "content")),
+      React.createElement("head", {}, React.createElement("title", {}, "title")),
+      React.createElement("body", {}, React.createElement("p", {}, "content")),
     );
-    const result = toString(element);
+    const result = render(element);
     expect(result).toBe(
       "<html><head><title>title</title></head><body><p>content</p></body></html>",
     );
   });
 
   it("should handle className attribute", () => {
-    const element = jsx("div", { className: "test-class" }, "content");
-    const result = toString(element);
+    const element = React.createElement("div", { className: "test-class" }, "content");
+    const result = render(element);
     expect(result).toBe('<div class="test-class">content</div>');
   });
 
   it("should handle boolean attributes", () => {
-    const element = jsx("input", { disabled: true, hidden: false });
-    const result = toString(element);
-    expect(result).toBe("<input disabled>");
+    const element = React.createElement("input", { disabled: true, hidden: false });
+    const result = render(element);
+    expect(result).toBe('<input disabled=""/>');
   });
 
   it("should handle void elements", () => {
-    const element = jsx("br", {});
-    const result = toString(element);
-    expect(result).toBe("<br>");
+    const element = React.createElement("br", {});
+    const result = render(element);
+    expect(result).toBe("<br/>");
   });
 
   it("should escape HTML in content", () => {
-    const element = jsx("p", {}, "<script>alert('xss')</script>");
-    const result = toString(element, { sanitize: true });
+    const element = React.createElement("p", {}, "<script>alert('xss')</script>");
+    const result = render(element);
     expect(result).toBe(
       "<p>&lt;script&gt;alert(&#x27;xss&#x27;)&lt;/script&gt;</p>",
     );
   });
 
-  it("should sanitize attributes", () => {
-    const element = jsx("a", { href: "javascript:alert('xss')" }, "link");
-    const result = toString(element, { sanitize: true });
-    expect(result).toBe('<a href="alert(&#x27;xss&#x27;)">link</a>');
-  });
-
   it("should validate HTML structure in strict mode", () => {
-    const validElement = jsx("div", {}, jsx("p", {}, "content"));
-    expect(() => toString(validElement, { strict: true })).not.toThrow();
+    const validElement = React.createElement("div", {}, React.createElement("p", {}, "content"));
+    expect(() => render(validElement, { strict: true })).not.toThrow();
   });
 
   it("should handle function components", () => {
     const Component = (props: { name: string }) =>
-      jsx("p", {}, `Hello, ${props.name}`);
-    const element = jsx(Component, { name: "World" });
-    const result = toString(element);
+      React.createElement("p", {}, `Hello, ${props.name}`);
+    const element = React.createElement(Component, { name: "World" });
+    const result = render(element);
     expect(result).toBe("<p>Hello, World</p>");
   });
 
   it("should handle nested children", () => {
-    const element = jsx(
+    const element = React.createElement(
       "div",
       {},
       "Text content",
-      jsx("span", {}, "Nested"),
+      React.createElement("span", {}, "Nested"),
       42,
     );
-    const result = toString(element);
+    const result = render(element);
     expect(result).toBe("<div>Text content<span>Nested</span>42</div>");
   });
 
   it("should filter out null and undefined children", () => {
-    const element = jsx(
+    const element = React.createElement(
       "div",
       {},
       "Text",
       null,
-      jsx("span", {}, "Span"),
+      React.createElement("span", {}, "Span"),
       undefined,
     );
-    const result = toString(element);
+    const result = render(element);
     expect(result).toBe("<div>Text<span>Span</span></div>");
   });
 });
